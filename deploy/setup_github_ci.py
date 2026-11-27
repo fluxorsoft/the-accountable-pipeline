@@ -91,12 +91,12 @@ def main(a) -> int:
     project_role(s, t, "roles/aiplatform.user", f"serviceAccount:{ci}")
     sa_role(s, t, f"gift-pipelines@{t}.iam.gserviceaccount.com", "roles/iam.serviceAccountUser", f"serviceAccount:{ci}")
     bucket_role(s, f"{t}-gift-vertex", "roles/storage.objectAdmin", f"serviceAccount:{ci}")
+    bucket_role(s, f"{t}-gift-vertex", "roles/storage.legacyBucketReader", f"serviceAccount:{ci}")  # the SDK checks it exists
     sa_role(s, t, ci, "roles/iam.workloadIdentityUser", f"{principal}/attribute.environment/test")
     print(f"{ci}: Vertex AI User in {t}, acts as gift-pipelines, writes the test bucket; environment 'test' only")
 
     # 3. gift-promote: read test, write prod
     pr = ensure_sa(s, t, "gift-promote", "GitHub Actions: promotes reviewed models to prod")
-    project_role(s, t, "roles/aiplatform.viewer", f"serviceAccount:{pr}")
     bucket_role(s, f"{t}-gift-vertex", "roles/storage.objectViewer", f"serviceAccount:{pr}")
     project_role(s, t, "roles/aiplatform.user", f"serviceAccount:{pr}")  # moves the champion alias in test
     project_role(s, p, "roles/aiplatform.user", f"serviceAccount:{pr}")
