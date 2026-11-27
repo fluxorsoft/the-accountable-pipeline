@@ -1,0 +1,9 @@
+checks on push to main: success in 21s (lint, compile three pipelines)
+train (workflow_dispatch, environment test, Workload Identity Federation, no key):
+  submitted: projects/522129413870/locations/europe-west2/pipelineJobs/gift-lapse-risk-full-20261127170515
+pull request #1, a typo on purpose (untl instead of until): checks failed in 18s
+  TypeError: extract() got an unexpected keyword argument "untl".
+  closed without merging
+run gift-lapse-risk-full: SUCCEEDED in 19.1 minutes
+  train                        SUCCEEDED    3.1 min
+      evaluation_roc_auc 0.911, learning_rate 0.1, max_depth 6, trees 94
