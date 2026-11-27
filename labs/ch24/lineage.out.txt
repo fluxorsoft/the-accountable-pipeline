@@ -1,0 +1,12 @@
+1. prod champion: gift-lapse-risk version 4 in pw-ebook-prod
+   files: gs://pw-ebook-prod-gift-vertex/models/gift-lapse-risk/test-version-3
+2. approved 2026-11-27 20:37 UTC by Priya (retention lead)
+   reason: rollback: v4 passed the gate within the 0.005 margin but is worse on every tier (see labs/ch22/review.out.txt); restore the previous champion
+   test AUC 0.9109, replacing 0.9086
+3. from test version 3, trained by pipeline run gift-lapse-risk-full-20261127144841
+   run succeeded, 2026-11-27 14:48 UTC, as gift-pipelines@pw-ebook.iam.gserviceaccount.com
+   settings: learning_rate=0.1, margin=0.005, max_depth=6, min_auc=0.85
+4. training data: 433274 rows up to 2026-08-10, file gs://pw-ebook-gift-vertex/pipelines/522129413870/gift-lapse-risk-full-20261127144841/extract_-4129202036778467328/data
+5. BigQuery job 8d3126d9-ecbe-4775-ba3d-a6bbe2456eb9: ran 2026-11-27 14:50 UTC as gift-pipelines@pw-ebook.iam.gserviceaccount.com, read 0 MB (answered from BigQuery's result cache: the same query had run before on unchanged tables)
+   from: gift_gold.customer_profile_features, gift_gold.engagement_features, gift_gold.lapse_entities, gift_gold.order_features, gift_gold.support_features
+   (BigQuery keeps job history for 180 days: export it, as Chapter 24 explains, to keep it longer)

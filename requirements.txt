@@ -13,4 +13,5 @@ numpy==2.4.6                   # the data generator: the same version as Book 1,
 gcsfs==2024.12.0               # read gs:// files from pandas (Chapter 1)
 xgboost==3.2.0                 # Chapter 1 on your laptop; the pipelines use 2.1 to match the serving container
 scikit-learn==1.9.1
+scipy==1.17.1                  # the synthetic-data checks (Chapter 25)
 ruff==0.8.6                    # the checks CI runs

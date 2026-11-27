@@ -1,0 +1,12 @@
+learning from 50000 real training rows: 21 numeric and 4 categorical columns
+generated 50000 synthetic rows
+
+1. fidelity: worst KS 0.008 (avg_resolution_hours_90d), median KS 0.003; worst category gap 0.002; correlations differ by 0.058 on average
+   lapse rate real 0.209, synthetic 0.210
+
+2. usefulness on 90733 REAL test rows: trained on real 0.9077, trained on synthetic 0.8760 (97% of the real-data score)
+
+3. privacy: 0 synthetic rows identical to a real one; distance to the closest real row: synthetic median 1.90 (5th percentile 1.03), real rows not used median 1.49 (5th percentile 0.32)
+
+verdict: fidelity pass, usefulness pass, privacy pass: may be shared
+written to gs://pw-ebook-gift-vertex/synthetic/lapse_customers_2026-08-10_50000.parquet (1.0 MB)

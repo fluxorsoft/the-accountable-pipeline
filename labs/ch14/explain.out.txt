@@ -1,0 +1,28 @@
+champion version 3: 90733 test rows, test AUC 0.9109
+
+what drives the model (average size of each input's push, test weeks):
+  sessions_30d               1.000   higher value, lower risk
+  days_since_last_order      0.395   higher value, higher risk
+  email_opt_in               0.307   higher value, lower risk
+  orders_90d                 0.230   higher value, lower risk
+  days_since_last_visit      0.225   mixed
+  avg_resolution_hours_90d   0.209   mixed
+  orders_lifetime            0.185   higher value, lower risk
+  orders_30d                 0.152   higher value, lower risk
+
+why one customer scored 0.97 on 2026-08-10 (average starting point 0.19):
+  days_since_last_order      +1.02   (value 323)
+  sessions_30d               +0.87   (value 0)
+  tenure_days                +0.85   (value 480)
+  days_since_last_visit      +0.60   (value nan)
+  email_opt_in               +0.29   (value 0)
+  actually lapsed: yes
+
+test AUC by country (slices with at least 500 rows):
+  Belgium          0.9136   (2004 rows, lapse rate 32.7%)
+  France           0.9216   (3556 rows, lapse rate 28.1%)
+  Germany          0.9154   (3598 rows, lapse rate 26.7%)
+  Ireland          0.9155   (4339 rows, lapse rate 28.7%)
+  Netherlands      0.8790   (2855 rows, lapse rate 24.7%)
+  Spain            0.9325   (1655 rows, lapse rate 27.4%)
+  United Kingdom   0.9107   (72726 rows, lapse rate 26.8%)

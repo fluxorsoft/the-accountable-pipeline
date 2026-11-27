@@ -1,0 +1,11 @@
+learning from 50000 real training rows: 21 numeric and 4 categorical columns
+generated 50000 synthetic rows
+
+1. fidelity: worst KS 0.370 (avg_resolution_hours_90d), median KS 0.003; worst category gap 0.003; correlations differ by 0.070 on average
+   lapse rate real 0.209, synthetic 0.207
+
+2. usefulness on 90733 REAL test rows: trained on real 0.9077, trained on synthetic 0.8517 (94% of the real-data score)
+
+3. privacy: 0 synthetic rows identical to a real one; distance to the closest real row: synthetic median 1.85 (5th percentile 0.99), real rows not used median 1.49 (5th percentile 0.32)
+
+verdict: fidelity FAIL, usefulness pass, privacy pass: do NOT share

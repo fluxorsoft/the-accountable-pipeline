@@ -1,0 +1,22 @@
+pw-ebook, pw-ebook-prod from 2026-11-27: GBP 1.48 at list price, credits -1.48, paid 0.00 (export complete to 2026-11-27 19:50 UTC)
+
+by project and service:
+  pw-ebook         Vertex AI                       0.55
+  pw-ebook         BigQuery                        0.48
+  pw-ebook-prod    Vertex AI                       0.38
+  pw-ebook         Dataplex                        0.04
+  pw-ebook-prod    Dataplex                        0.02
+  pw-ebook-prod    BigQuery                        0.01
+
+the 12 biggest line items:
+    0.48  BigQuery: Analysis (europe-west2) (0.08 tebibyte)
+    0.32  Vertex AI: AI Pipeline job: Managed Pipeline job count (14 count)
+    0.20  Vertex AI: Vertex AI: Training/Pipelines on E2 Instance Core running in London (8.32 hour)
+    0.12  Vertex AI: Vertex AI: Training/Pipelines on N1 Predefined Instance Core running in London (3.38 hour)
+    0.11  Vertex AI: Vertex AI: Training/Pipelines on E2 Instance Ram running in London (33.27 gibibyte hour)
+    0.07  Vertex AI: Vertex AI: Training/Pipelines on SSD backed PD Capacity in London (0.41 gibibyte month)
+    0.06  Dataplex: Dataplex Premium Processing (milli DCU-hr) London (741.58 hour)
+    0.06  Vertex AI: Vertex AI: Training/Pipelines on N1 Predefined Instance Ram running in London (12.66 gibibyte hour)
+    0.03  Vertex AI: Vertex AI: Online/Batch Prediction N1 Predefined Instance Core running in London for AI Platform (0.95 hour)
+    0.02  Vertex AI: Vertex AI: Online/Batch Prediction N1 Predefined Instance Ram running in London for AI Platform (3.56 gibibyte hour)
+    0.01  Vertex AI: Metadata storage (0 gibibyte month)
