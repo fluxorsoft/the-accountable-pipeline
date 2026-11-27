@@ -1,0 +1,266 @@
+# Adopting what the setup scripts already created, so Terraform manages it instead of trying to create it again.
+#
+# If you ran deploy/setup_vertex.py and deploy/setup_github_ci.py before (as the book's projects pw-ebook and
+# pw-ebook-prod did), `terraform plan` wants to create 47 things that already exist, and `apply` would fail with "already exists".
+# Import blocks fix that: they tell Terraform "this resource is already there; take it into the state".
+#
+#   1. cp imports.tf.example imports.tf
+#   2. replace pw-ebook, pw-ebook-prod and the test project's number 522129413870 with your own, if they differ
+#      (gcloud projects describe <test project> --format="value(projectNumber)")
+#   3. terraform plan        reads only: shows "47 to import" (checked: 0 to add, 0 to change, 0 to destroy)
+#   4. terraform apply       takes them into the state (and makes those differences, if any)
+#   5. delete imports.tf     the blocks have done their job; leaving them is harmless but noisy
+#
+# Import blocks need Terraform 1.5 or later. They change nothing in Google Cloud by themselves.
+# The GitHub environments (manage_github = true) are not listed: if they exist already, import them with
+#   import {
+#     to = github_repository_environment.test[0]
+#     id = "the-accountable-pipeline:test"
+#   }
+# (the same for production[0]), and each variable with id "the-accountable-pipeline:<environment>:<NAME>", for
+# example github_actions_environment_variable.all["test/GCP_CI_SA"] with id "the-accountable-pipeline:test:GCP_CI_SA".
+
+# ---- module.test: deploy/setup_vertex.py --project pw-ebook
+
+import {
+  to = module.test.google_project_service.api["aiplatform.googleapis.com"]
+  id = "pw-ebook/aiplatform.googleapis.com"
+}
+
+import {
+  to = module.test.google_project_service.api["bigquery.googleapis.com"]
+  id = "pw-ebook/bigquery.googleapis.com"
+}
+
+import {
+  to = module.test.google_project_service.api["storage.googleapis.com"]
+  id = "pw-ebook/storage.googleapis.com"
+}
+
+import {
+  to = module.test.google_project_service.api["artifactregistry.googleapis.com"]
+  id = "pw-ebook/artifactregistry.googleapis.com"
+}
+
+import {
+  to = module.test.google_storage_bucket.gift
+  id = "pw-ebook/pw-ebook-gift-vertex"
+}
+
+import {
+  to = module.test.google_service_account.pipelines
+  id = "projects/pw-ebook/serviceAccounts/gift-pipelines@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.test.google_project_iam_member.pipelines["roles/aiplatform.user"]
+  id = "pw-ebook roles/aiplatform.user serviceAccount:gift-pipelines@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.test.google_project_iam_member.pipelines["roles/bigquery.jobUser"]
+  id = "pw-ebook roles/bigquery.jobUser serviceAccount:gift-pipelines@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.test.google_project_iam_member.pipelines["roles/logging.logWriter"]
+  id = "pw-ebook roles/logging.logWriter serviceAccount:gift-pipelines@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.test.google_service_account_iam_member.acts_as_itself
+  id = "projects/pw-ebook/serviceAccounts/gift-pipelines@pw-ebook.iam.gserviceaccount.com roles/iam.serviceAccountUser serviceAccount:gift-pipelines@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.test.google_storage_bucket_iam_member.pipelines_objects
+  id = "b/pw-ebook-gift-vertex roles/storage.objectAdmin serviceAccount:gift-pipelines@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.test.google_bigquery_dataset.gift_ml
+  id = "projects/pw-ebook/datasets/gift_ml"
+}
+
+# the script's WRITER entry
+import {
+  to = module.test.google_bigquery_dataset_iam_member.writes_gift_ml
+  id = "projects/pw-ebook/datasets/gift_ml roles/bigquery.dataEditor serviceAccount:gift-pipelines@pw-ebook.iam.gserviceaccount.com"
+}
+
+# the script's READER entry, on test's gift_gold
+import {
+  to = module.test.google_bigquery_dataset_iam_member.reads_gift_gold
+  id = "projects/pw-ebook/datasets/gift_gold roles/bigquery.dataViewer serviceAccount:gift-pipelines@pw-ebook.iam.gserviceaccount.com"
+}
+
+# ---- module.prod: deploy/setup_vertex.py --project pw-ebook-prod --features-project pw-ebook
+
+import {
+  to = module.prod.google_project_service.api["aiplatform.googleapis.com"]
+  id = "pw-ebook-prod/aiplatform.googleapis.com"
+}
+
+import {
+  to = module.prod.google_project_service.api["bigquery.googleapis.com"]
+  id = "pw-ebook-prod/bigquery.googleapis.com"
+}
+
+import {
+  to = module.prod.google_project_service.api["storage.googleapis.com"]
+  id = "pw-ebook-prod/storage.googleapis.com"
+}
+
+import {
+  to = module.prod.google_project_service.api["artifactregistry.googleapis.com"]
+  id = "pw-ebook-prod/artifactregistry.googleapis.com"
+}
+
+import {
+  to = module.prod.google_storage_bucket.gift
+  id = "pw-ebook-prod/pw-ebook-prod-gift-vertex"
+}
+
+import {
+  to = module.prod.google_service_account.pipelines
+  id = "projects/pw-ebook-prod/serviceAccounts/gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.prod.google_project_iam_member.pipelines["roles/aiplatform.user"]
+  id = "pw-ebook-prod roles/aiplatform.user serviceAccount:gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.prod.google_project_iam_member.pipelines["roles/bigquery.jobUser"]
+  id = "pw-ebook-prod roles/bigquery.jobUser serviceAccount:gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.prod.google_project_iam_member.pipelines["roles/logging.logWriter"]
+  id = "pw-ebook-prod roles/logging.logWriter serviceAccount:gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.prod.google_service_account_iam_member.acts_as_itself
+  id = "projects/pw-ebook-prod/serviceAccounts/gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com roles/iam.serviceAccountUser serviceAccount:gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.prod.google_storage_bucket_iam_member.pipelines_objects
+  id = "b/pw-ebook-prod-gift-vertex roles/storage.objectAdmin serviceAccount:gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com"
+}
+
+import {
+  to = module.prod.google_bigquery_dataset.gift_ml
+  id = "projects/pw-ebook-prod/datasets/gift_ml"
+}
+
+# the script's WRITER entry
+import {
+  to = module.prod.google_bigquery_dataset_iam_member.writes_gift_ml
+  id = "projects/pw-ebook-prod/datasets/gift_ml roles/bigquery.dataEditor serviceAccount:gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com"
+}
+
+# the script's READER entry, on test's gift_gold
+import {
+  to = module.prod.google_bigquery_dataset_iam_member.reads_gift_gold
+  id = "projects/pw-ebook/datasets/gift_gold roles/bigquery.dataViewer serviceAccount:gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com"
+}
+
+# ---- root: deploy/setup_github_ci.py --test-project pw-ebook --prod-project pw-ebook-prod
+
+import {
+  to = google_project_service.ci["iam.googleapis.com"]
+  id = "pw-ebook/iam.googleapis.com"
+}
+
+import {
+  to = google_project_service.ci["iamcredentials.googleapis.com"]
+  id = "pw-ebook/iamcredentials.googleapis.com"
+}
+
+import {
+  to = google_project_service.ci["sts.googleapis.com"]
+  id = "pw-ebook/sts.googleapis.com"
+}
+
+import {
+  to = google_iam_workload_identity_pool.github
+  id = "projects/pw-ebook/locations/global/workloadIdentityPools/github-vertex-mlops"
+}
+
+import {
+  to = google_iam_workload_identity_pool_provider.github
+  id = "projects/pw-ebook/locations/global/workloadIdentityPools/github-vertex-mlops/providers/github"
+}
+
+import {
+  to = google_service_account.ci
+  id = "projects/pw-ebook/serviceAccounts/gift-ci@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_project_iam_member.ci_vertex_user
+  id = "pw-ebook roles/aiplatform.user serviceAccount:gift-ci@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_service_account_iam_member.ci_acts_as_pipelines
+  id = "projects/pw-ebook/serviceAccounts/gift-pipelines@pw-ebook.iam.gserviceaccount.com roles/iam.serviceAccountUser serviceAccount:gift-ci@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_storage_bucket_iam_member.ci_test_bucket_objects
+  id = "b/pw-ebook-gift-vertex roles/storage.objectAdmin serviceAccount:gift-ci@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_storage_bucket_iam_member.ci_test_bucket_metadata
+  id = "b/pw-ebook-gift-vertex roles/storage.legacyBucketReader serviceAccount:gift-ci@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_service_account_iam_member.ci_wif_test_env
+  id = "projects/pw-ebook/serviceAccounts/gift-ci@pw-ebook.iam.gserviceaccount.com roles/iam.workloadIdentityUser principalSet://iam.googleapis.com/projects/522129413870/locations/global/workloadIdentityPools/github-vertex-mlops/attribute.environment/test"
+}
+
+import {
+  to = google_service_account.promote
+  id = "projects/pw-ebook/serviceAccounts/gift-promote@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_storage_bucket_iam_member.promote_test_bucket_read
+  id = "b/pw-ebook-gift-vertex roles/storage.objectViewer serviceAccount:gift-promote@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_project_iam_member.promote_test_vertex_user
+  id = "pw-ebook roles/aiplatform.user serviceAccount:gift-promote@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_project_iam_member.promote_prod["roles/aiplatform.user"]
+  id = "pw-ebook-prod roles/aiplatform.user serviceAccount:gift-promote@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_project_iam_member.promote_prod["roles/bigquery.jobUser"]
+  id = "pw-ebook-prod roles/bigquery.jobUser serviceAccount:gift-promote@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_storage_bucket_iam_member.promote_prod_bucket
+  id = "b/pw-ebook-prod-gift-vertex roles/storage.objectAdmin serviceAccount:gift-promote@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_bigquery_dataset_iam_member.promote_prod_gift_ml
+  id = "projects/pw-ebook-prod/datasets/gift_ml roles/bigquery.dataEditor serviceAccount:gift-promote@pw-ebook.iam.gserviceaccount.com"
+}
+
+import {
+  to = google_service_account_iam_member.promote_wif_production_env
+  id = "projects/pw-ebook/serviceAccounts/gift-promote@pw-ebook.iam.gserviceaccount.com roles/iam.workloadIdentityUser principalSet://iam.googleapis.com/projects/522129413870/locations/global/workloadIdentityPools/github-vertex-mlops/attribute.environment/production"
+}

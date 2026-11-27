@@ -9,3 +9,9 @@ dbt/target/
 dbt/logs/
 .ruff_cache/
 pipelines/*.json
+# Terraform: providers, state (it can hold project details) and your own variable values
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log

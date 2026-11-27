@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (git-ignored) and fill in, or pass the values on the command line with -var.
+test_project = "your-test-project"
+prod_project = "your-prod-project"
+location     = "europe-west2"
+
+# Your fork, if you forked the repository: only this repository's workflows may sign in.
+github_repository = "fluxorsoft/the-accountable-pipeline"
+
+# Keep this ID if the pool exists already (a deleted pool ID cannot be reused for 30 days).
+wif_pool_id = "github-vertex-mlops"
+
+# true: Terraform also creates the GitHub environments and variables (export GITHUB_TOKEN=$(gh auth token) first).
+manage_github = false
+
+# With manage_github = true: numeric user IDs of the people who must approve promotion (gh api users/<login> --jq .id).
+production_reviewer_ids = []
