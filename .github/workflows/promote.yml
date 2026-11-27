@@ -1,0 +1,46 @@
+# Chapter 23: promotes a candidate from test to prod (Chapter 16), only after a named person approves.
+# The job runs in the "production" environment. With required reviewers set on it, GitHub pauses the job until one
+# of them approves, and records who and when; that name becomes --approved-by. Required reviewers are free on public
+# repositories; private repositories need GitHub Team or Enterprise.
+name: promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The candidate version in the test registry (a number)"
+        required: true
+      reason:
+        description: "Why: what changed, and what the review showed (labs/ch22/review_candidate.py)"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_PROMOTE_SA }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "protobuf==4.25.9" google-cloud-aiplatform==1.165.1 google-cloud-bigquery google-cloud-storage
+      - name: Gate, copy, register and record
+        run: >
+          python deploy/promote_vertex.py
+          --test-project "${{ vars.GCP_TEST_PROJECT }}"
+          --prod-project "${{ vars.GCP_PROD_PROJECT }}"
+          --version "${{ inputs.version }}"
+          --approved-by "${{ github.triggering_actor }} (GitHub run ${{ github.run_id }})"
+          --reason "${{ inputs.reason }}"

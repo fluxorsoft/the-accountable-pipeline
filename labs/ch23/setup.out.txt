@@ -1,0 +1,6 @@
+pool and provider: projects/522129413870/locations/global/workloadIdentityPools/github-vertex-mlops/providers/github (tokens from fluxorsoft/vertex-mlops only)
+gift-ci@pw-ebook.iam.gserviceaccount.com: Vertex AI User in pw-ebook, acts as gift-pipelines, writes the test bucket; environment 'test' only
+gift-promote@pw-ebook.iam.gserviceaccount.com: reads test, registers in pw-ebook-prod, writes the prod bucket and gift_ml; environment 'production' only
+GitHub environment 'test': GCP_WIF_PROVIDER, GCP_CI_SA, GCP_TEST_PROJECT
+GitHub environment 'production': GCP_WIF_PROVIDER, GCP_PROMOTE_SA, GCP_TEST_PROJECT, GCP_PROD_PROJECT
+note: new grants can take a few minutes to apply; add required reviewers to 'production' in the repository settings (public repositories, or GitHub Team or Enterprise for private ones)

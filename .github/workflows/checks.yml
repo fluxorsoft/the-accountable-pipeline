@@ -1,0 +1,28 @@
+# Chapter 23: runs on every pull request. Free and fast: no cloud access at all. Lint the code, then compile every
+# pipeline, so a broken pipeline is caught in review, not at 05:00 on Monday when the schedule starts it.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install kfp==2.13.0 "protobuf==4.25.9" ruff==0.8.6
+      - name: Lint
+        run: ruff check .
+      - name: Compile every pipeline
+        run: |
+          python pipelines/lapse_pipeline.py --project ci-check
+          python pipelines/training_pipeline.py --project ci-check
+          python pipelines/scoring_pipeline.py --project ci-check --features-project ci-check

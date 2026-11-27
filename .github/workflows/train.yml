@@ -1,0 +1,32 @@
+# Chapter 23: trains a candidate in the TEST project, from the code on main. Started by hand (Actions, train, Run
+# workflow) or by a merge that changes the pipelines. It signs in to Google Cloud with Workload Identity Federation:
+# GitHub proves who is asking, and Google hands out a short-lived token. No key is stored anywhere.
+# What it registers is only a candidate: promotion is a separate, reviewed workflow (promote.yml).
+name: train
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["pipelines/training_pipeline.py", "pipelines/lapse_pipeline.py"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_CI_SA }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install kfp==2.13.0 "protobuf==4.25.9" google-cloud-aiplatform==1.165.1
+      - name: Submit the training pipeline
+        run: python pipelines/training_pipeline.py --project "${{ vars.GCP_TEST_PROJECT }}" --run
