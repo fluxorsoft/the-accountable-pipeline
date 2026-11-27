@@ -1,4 +1,4 @@
-"""Chapter 10: promotes a model version from test to prod, the governed way.
+"""Chapter 16: promotes a model version from test to prod, the governed way.
 
     python deploy/promote_vertex.py --test-project pw-test --prod-project pw-prod --version candidate \
         --approved-by "Priya (retention lead)" --reason "beats the champion on the test weeks"
@@ -11,8 +11,8 @@ What it does, in order, stopping at the first failure:
      in its labels and description;
   4. adds a row to <prod>.gift_ml.vertex_model_approvals, a table that is only ever added to;
   5. moves the alias `champion` in the test registry to the same version, so the training pipeline's gate
-     (Chapter 8) always compares new models with what prod is using.
-In CI (Chapter 16) this runs only after a person approves the GitHub deployment; --approved-by comes from that approval.
+     (Chapter 13) always compares new models with what prod is using.
+In CI (Chapter 23) this runs only after a person approves the GitHub deployment; --approved-by comes from that approval.
 """
 import argparse
 import datetime as dt

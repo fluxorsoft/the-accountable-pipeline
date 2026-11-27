@@ -1,4 +1,4 @@
-# Chapter 23: promotes a candidate from test to prod (Chapter 16), only after a named person approves.
+# Chapter 23: promotes a candidate from test to prod (Chapter 23), only after a named person approves.
 # The job runs in the "production" environment. With required reviewers set on it, GitHub pauses the job until one
 # of them approves, and records who and when; that name becomes --approved-by. Required reviewers are free on public
 # repositories; private repositories need GitHub Team or Enterprise.

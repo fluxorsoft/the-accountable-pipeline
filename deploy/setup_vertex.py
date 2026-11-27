@@ -1,4 +1,4 @@
-"""Sets up a project for the book's pipelines (Chapter 2). Safe to repeat.
+"""Sets up a project for the book's pipelines (Chapter 4). Safe to repeat.
 
     python deploy/setup_vertex.py --project <project> [--features-project <project>] [--location europe-west2]
 

@@ -1,4 +1,4 @@
-"""Chapter 6: every training run of the experiment gift-lapse-risk, side by side.
+"""Chapter 11: every training run of the experiment gift-lapse-risk, side by side.
 
     python labs/ch11/compare_runs.py --project pw-test
 

@@ -1,4 +1,4 @@
-"""Chapter 6: freezes the training rows as known up to a date, so a run can be repeated on exactly the same data.
+"""Chapter 11: freezes the training rows as known up to a date, so a run can be repeated on exactly the same data.
 
     python tools/snapshot.py --project pw-test [--until 2026-08-10]
 

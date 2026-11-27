@@ -1,4 +1,4 @@
-"""Chapters 5 to 9: the full lapse-risk training pipeline.
+"""Chapters 10 to 15: the full lapse-risk training pipeline.
 
     python pipelines/training_pipeline.py --project <project> [--run] [--wait] [--min-auc 0.85] [--margin 0.005]
 
@@ -7,7 +7,7 @@ registered champion (the gate), and register the new version, but only if the ga
 the Vertex AI experiment `gift-lapse-risk`, so runs can be compared side by side.
 
 XGBoost is pinned to 2.1 so that the saved model loads in Vertex AI's prebuilt XGBoost 2.1 serving container
-(Chapters 11 and 12) without a custom image.
+(Chapters 17 and 19) without a custom image.
 """
 
 import argparse
@@ -20,7 +20,7 @@ from typing import NamedTuple
 from kfp.dsl import Dataset, Input, Metrics, Model, Output
 
 sys.path.insert(0, str(Path(__file__).parent))
-from lapse_pipeline import TRAINING_SQL  # noqa: E402  the same SQL as Chapter 4
+from lapse_pipeline import TRAINING_SQL  # noqa: E402  the same SQL as Chapter 9
 
 PACKAGES = ["pandas==2.2.3", "pyarrow==18.1.0", "xgboost==2.1.4", "scikit-learn==1.6.1",
             "google-cloud-bigquery==3.31.0", "db-dtypes==1.4.2", "google-cloud-aiplatform==1.165.1"]

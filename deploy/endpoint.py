@@ -1,4 +1,4 @@
-"""Chapters 12 and 13: an online endpoint for the lapse model, an A/B split, and tearing it all down.
+"""Chapters 19 and 20: an online endpoint for the lapse model, an A/B split, and tearing it all down.
 
     python deploy/endpoint.py --project pw-test deploy --version champion        # one model, all the traffic
     python deploy/endpoint.py --project pw-test call --customers 200              # score live customers, time it

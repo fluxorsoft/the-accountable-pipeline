@@ -1,4 +1,4 @@
-"""Chapter 11: the weekly at-risk list, scored by Vertex AI batch prediction. Runs in the PROD project.
+"""Chapter 17: the weekly at-risk list, scored by Vertex AI batch prediction. Runs in the PROD project.
 
     python pipelines/scoring_pipeline.py --project pw-prod --features-project pw-test [--run] [--wait]
     python pipelines/scoring_pipeline.py --project pw-prod --features-project pw-test --schedule "0 6 * * 1"

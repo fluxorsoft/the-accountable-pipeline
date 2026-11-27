@@ -1,4 +1,4 @@
-"""Chapter 4: the lapse-risk training pipeline, in three steps: extract, train, evaluate.
+"""Chapter 9: the lapse-risk training pipeline, in three steps: extract, train, evaluate.
 
     python pipelines/lapse_pipeline.py --project <project> [--run]
 

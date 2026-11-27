@@ -1,4 +1,4 @@
-"""Chapter 7: a Vertex AI hyperparameter tuning job for the lapse model.
+"""Chapter 12: a Vertex AI hyperparameter tuning job for the lapse model.
 
     python deploy/tune.py --project pw-test --data gs://pw-test-gift-vertex/snapshots/lapse_until_2026-08-10.parquet \
         [--trials 8 --parallel 2]

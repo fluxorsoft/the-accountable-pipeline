@@ -1,4 +1,4 @@
-"""Chapter 7: one tuning trial. Vertex AI runs this many times, each with different settings, and keeps the best.
+"""Chapter 12: one tuning trial. Vertex AI runs this many times, each with different settings, and keeps the best.
 
 The settings arrive as command-line flags (--max_depth 4 --learning_rate 0.05 ...), chosen by the tuning service.
 The score goes back to it through the hypertune library, under the name the tuning job asked for.

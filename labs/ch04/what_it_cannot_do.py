@@ -1,4 +1,4 @@
-"""Chapter 2: check what the pipelines' service account can and cannot do, without ever acting as it.
+"""Chapter 4: check what the pipelines' service account can and cannot do, without ever acting as it.
 
     python labs/ch04/what_it_cannot_do.py --project pw-test
 
