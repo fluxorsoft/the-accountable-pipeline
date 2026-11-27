@@ -17,6 +17,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  actions: read          # to read who approved the deployment
 
 concurrency:
   group: promote
@@ -36,11 +37,21 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install "protobuf==4.25.9" google-cloud-aiplatform==1.165.1 google-cloud-bigquery google-cloud-storage
+      - name: Who approved this deployment
+        id: approver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The reviewer's name is not in the job's context, so ask GitHub for the approvals of this run. With no required
+        # reviewers on the environment there is no approval, and the record says so instead of naming the wrong person.
+        run: |
+          who=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/approvals"                 --jq '[.[] | select(.state == "approved") | .user.login] | join(", ")' 2>/dev/null || true)
+          if [ -z "$who" ]; then who="no reviewer (started by ${{ github.triggering_actor }})"; fi
+          echo "name=$who" >> "$GITHUB_OUTPUT"
       - name: Gate, copy, register and record
         run: >
           python deploy/promote_vertex.py
           --test-project "${{ vars.GCP_TEST_PROJECT }}"
           --prod-project "${{ vars.GCP_PROD_PROJECT }}"
           --version "${{ inputs.version }}"
-          --approved-by "${{ github.triggering_actor }} (GitHub run ${{ github.run_id }})"
+          --approved-by "${{ steps.approver.outputs.name }} (GitHub run ${{ github.run_id }})"
           --reason "${{ inputs.reason }}"

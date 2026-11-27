@@ -209,9 +209,12 @@ def training_pipeline(project: str, location: str = "europe-west2", until: str =
                       train_until: str = "2026-04-06", evaluate_until: str = "2026-06-01",
                       max_depth: int = 6, learning_rate: float = 0.1, min_auc: float = 0.85, margin: float = 0.005):
     d = resolve_dates(project=project, location=location, until=until, train_until=train_until,
-                      evaluate_until=evaluate_until).set_display_name("fix the dates")
+                      evaluate_until=evaluate_until).set_display_name("fix the dates").set_caching_options(False)
     until, train_until, evaluate_until = (d.outputs["until"], d.outputs["train_until"], d.outputs["evaluate_until"])
+    # The contract and the gate read live state (today's data, today's champion), so they always run, even with --cache:
+    # a cached gate would reuse a decision made against an earlier champion.
     c = check_contract(project=project, location=location, until=until).set_display_name("check the data contract")
+    c.set_caching_options(False)
     rows = extract(project=project, location=location, sql=TRAINING_SQL, until=until).after(c)
     rows.set_display_name("extract from BigQuery")
     t = train(data=rows.outputs["data"], train_until=train_until, evaluate_until=evaluate_until,
@@ -220,7 +223,7 @@ def training_pipeline(project: str, location: str = "europe-west2", until: str =
     e = evaluate(data=rows.outputs["data"], model=t.outputs["model"], evaluate_until=evaluate_until)
     e.set_display_name("evaluate on the test weeks")
     g = gate(project=project, location=location, model_name=MODEL_NAME, candidate_auc=e.outputs["Output"],
-             min_auc=min_auc, margin=margin).set_display_name("compare with the champion")
+             min_auc=min_auc, margin=margin).set_display_name("compare with the champion").set_caching_options(False)
     with dsl.If(g.output == "pass", name="only-if-the-gate-passed"):
         register(project=project, location=location, model_name=MODEL_NAME, serving_image=SERVING_IMAGE,
                  candidate_auc=e.outputs["Output"], model=t.outputs["model"],
