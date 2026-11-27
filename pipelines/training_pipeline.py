@@ -182,7 +182,7 @@ def training_pipeline(project: str, location: str = "europe-west2", until: str =
                       train_until: str = "2026-04-06", evaluate_until: str = "2026-06-01",
                       max_depth: int = 6, learning_rate: float = 0.1, min_auc: float = 0.85, margin: float = 0.005):
     c = check_contract(project=project, location=location, until=until).set_display_name("check the data contract")
-    rows = extract(project=project, location=location, sql=TRAINING_SQL, until=until).after(c)
+    rows = extract(project=project, location=location, sql=TRAINING_SQL, untl=until).after(c)
     rows.set_display_name("extract from BigQuery")
     t = train(data=rows.outputs["data"], train_until=train_until, evaluate_until=evaluate_until,
               max_depth=max_depth, learning_rate=learning_rate)
