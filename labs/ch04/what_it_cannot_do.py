@@ -1,6 +1,6 @@
 """Chapter 2: check what the pipelines' service account can and cannot do, without ever acting as it.
 
-    python labs/ch02/what_it_cannot_do.py --project pw-test
+    python labs/ch04/what_it_cannot_do.py --project pw-test
 
 Asks Google's Policy Troubleshooter one question per line: "does gift-pipelines have this permission on this thing?"
 It only reads policies; it changes nothing and never borrows the account's identity. (It turns on the Policy

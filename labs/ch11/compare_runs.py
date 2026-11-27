@@ -1,6 +1,6 @@
 """Chapter 6: every training run of the experiment gift-lapse-risk, side by side.
 
-    python labs/ch06/compare_runs.py --project pw-test
+    python labs/ch11/compare_runs.py --project pw-test
 
 Each pipeline run submitted with experiment="gift-lapse-risk" is recorded with its parameters and metrics, so the
 question "what made these two runs differ?" has an answer you can read, instead of one you have to remember.

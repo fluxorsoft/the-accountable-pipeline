@@ -56,17 +56,17 @@ chapter title.
 | Lab folder | What you do | Book chapter |
 |---|---|---|
 | `labs/ch01` | Train the model in a "notebook" on your laptop, and list what it did not do | 1. From notebook to production |
-| `labs/ch02` | Set up the projects, then check what the pipelines' account can and cannot do | 4. Projects, identities and least privilege |
-| `labs/ch04` | Your first pipeline: extract, train, evaluate | 9. Your first pipeline |
-| `labs/ch05` | The full pipeline with a data contract; watch the contract stop a run | 10. Data contracts as a pipeline step (and 15, the registry) |
-| `labs/ch06` | Compare runs in Vertex AI Experiments; freeze a snapshot | 11. Reproducible runs |
-| `labs/ch07` | A hyperparameter tuning job, then train the tuned challenger | 12. Training at scale |
-| `labs/ch08` | A weak model meets the gate, strict and with a margin | 13. Evaluation gates |
-| `labs/ch10` | Promote a model from test to prod with an approval record | 16. Promotion between projects with an approval |
-| `labs/ch11` | Score this week's customers with a batch job | 17. Batch prediction |
-| `labs/ch12` | Deploy the champion to an online endpoint and call it | 19. Online endpoints |
-| `labs/ch13` | Add a challenger with 10% of the traffic, compare, tear down | 20. Canaries and A/B tests |
-| `labs/ch14` | Vertex AI Model Monitoring: this week, and a week with broken web tracking | 21. Monitoring drift and performance |
+| `labs/ch04` | Set up the projects, then check what the pipelines' account can and cannot do | 4. Projects, identities and least privilege |
+| `labs/ch09` | Your first pipeline: extract, train, evaluate | 9. Your first pipeline |
+| `labs/ch10` | The full pipeline with a data contract; watch the contract stop a run | 10. Data contracts as a pipeline step (and 15, the registry) |
+| `labs/ch11` | Compare runs in Vertex AI Experiments; freeze a snapshot | 11. Reproducible runs |
+| `labs/ch12` | A hyperparameter tuning job, then train the tuned challenger | 12. Training at scale |
+| `labs/ch13` | A weak model meets the gate, strict and with a margin | 13. Evaluation gates |
+| `labs/ch16` | Promote a model from test to prod with an approval record | 16. Promotion between projects with an approval |
+| `labs/ch17` | Score this week's customers with a batch job | 17. Batch prediction |
+| `labs/ch19` | Deploy the champion to an online endpoint and call it | 19. Online endpoints |
+| `labs/ch20` | Add a challenger with 10% of the traffic, compare, tear down | 20. Canaries and A/B tests |
+| `labs/ch21` | Vertex AI Model Monitoring: this week, and a week with broken web tracking | 21. Monitoring drift and performance |
 | `labs/ch22` | A weekly training schedule (paused) and the review a person does | 22. Retraining with a person in the loop |
 | `labs/ch23` | CI/CD: checks on every pull request, keyless training and promotion | 23. CI/CD in GitHub |
 
@@ -269,7 +269,7 @@ python deploy/setup_vertex.py --project <test-project>
 python deploy/setup_vertex.py --project <prod-project> --features-project <test-project>
 ```
 
-The second one is the prod project. Its real output (`labs/ch02/setup_prod.out.txt`):
+The second one is the prod project. Its real output (`labs/ch04/setup_prod.out.txt`):
 
 ```
 APIs on: aiplatform, bigquery, storage, artifactregistry
@@ -350,13 +350,13 @@ What this did not do:
   ...
 ```
 
-### Chapter 4: what the pipelines' account can and cannot do (`labs/ch02`)
+### Chapter 4: what the pipelines' account can and cannot do (`labs/ch04`)
 
 After the setup (Terraform or scripts), ask Google's Policy Troubleshooter about `gift-pipelines`. It reads
 policies only, and never acts as the account:
 
 ```bash
-python labs/ch02/what_it_cannot_do.py --project <test-project>
+python labs/ch04/what_it_cannot_do.py --project <test-project>
 ```
 
 ```
@@ -370,7 +370,7 @@ what gift-pipelines@pw-ebook.iam.gserviceaccount.com may do:
 no surprises
 ```
 
-### Chapter 9: your first pipeline (`labs/ch04`)
+### Chapter 9: your first pipeline (`labs/ch09`)
 
 ```bash
 python pipelines/lapse_pipeline.py --project <test-project> --run
@@ -390,7 +390,7 @@ run gift-lapse-risk-training: SUCCEEDED in 7.2 minutes
 Each step is a small Python function that runs in its own container. Open the run in the console (Vertex AI,
 Pipelines) to see the graph.
 
-### Chapter 10: the full pipeline and its data contract (`labs/ch05`)
+### Chapter 10: the full pipeline and its data contract (`labs/ch10`)
 
 ![The training pipeline](docs/diagrams/training-pipeline.png)
 
@@ -424,12 +424,12 @@ RuntimeError: DATA CONTRACT BROKEN: only 4428 training rows (expected at least 1
 ```
 
 Nothing after the contract ran. Add `--cache` to reuse unchanged steps from earlier runs: they show as `SKIPPED` and
-cost nothing (`labs/ch05/full_run_v3.out.txt`).
+cost nothing (`labs/ch10/full_run_v3.out.txt`).
 
-### Chapter 11: reproducible runs (`labs/ch06`)
+### Chapter 11: reproducible runs (`labs/ch11`)
 
 ```bash
-python labs/ch06/compare_runs.py --project <test-project>
+python labs/ch11/compare_runs.py --project <test-project>
 python tools/snapshot.py --project <test-project>
 ```
 
@@ -450,7 +450,7 @@ The snapshot run twice prints the same fingerprint, which proves the two runs re
 fingerprint sha256 a5bcb7ec6e01caca, 9.0 MB
 ```
 
-### Chapter 12: training at scale (`labs/ch07`)
+### Chapter 12: training at scale (`labs/ch12`)
 
 A tuning job: eight trials, two at a time, each on one `n1-standard-4` machine:
 
@@ -476,7 +476,7 @@ python pipelines/training_pipeline.py --project <test-project> --max-depth 10 --
 Its evaluation AUC is higher (0.9145) but its test AUC is lower (0.9086): the tuning overfitted the evaluation weeks
 a little. That is the chapter's lesson, and why the gate looks at the test weeks.
 
-### Chapter 13: evaluation gates (`labs/ch08`)
+### Chapter 13: evaluation gates (`labs/ch13`)
 
 A deliberately weak model (trees one question deep) against the champion, first with the default margin of 0.005,
 then with no margin at all:
@@ -490,7 +490,7 @@ With the margin, its test AUC of 0.9085 is within 0.005 of the champion's 0.9109
 margin, the gate refuses: `condition-1`, the register branch, shows `NOT_TRIGGERED`, and nothing is registered. A margin is a business
 decision: how much worse is still acceptable for a fresher model?
 
-### Chapter 16: promotion with an approval (`labs/ch10`)
+### Chapter 16: promotion with an approval (`labs/ch16`)
 
 ![Promotion](docs/diagrams/promotion.png)
 
@@ -508,11 +508,11 @@ approval recorded in pw-ebook-prod.gift_ml.vertex_model_approvals
 test registry: version 1 is champion too, so the gate compares with it
 ```
 
-Run it again with a later version and it compares with prod's champion first (`labs/ch10/promote_again.out.txt`).
+Run it again with a later version and it compares with prod's champion first (`labs/ch16/promote_again.out.txt`).
 The approvals table is only ever added to: it is the record an auditor asks for. In CI the same script runs only
 after a required reviewer approves ([GitHub Actions](#github-actions)).
 
-### Chapter 17: weekly batch scoring (`labs/ch11`)
+### Chapter 17: weekly batch scoring (`labs/ch17`)
 
 ![Weekly batch scoring](docs/diagrams/weekly-scoring.png)
 
@@ -533,7 +533,7 @@ this week: call 1798 (average risk 0.823), email 928 (average risk 0.558)
 The list is in `<prod-project>.gift_ml.weekly_at_risk_vertex`, one partition per week. To run it every Monday at
 06:00 UTC, add `--schedule "0 6 * * 1"` instead of `--run`.
 
-### Chapter 19: an online endpoint (`labs/ch12`)
+### Chapter 19: an online endpoint (`labs/ch19`)
 
 An endpoint bills for every hour a model is deployed on it, used or not. Do Chapters 19 and 20 in one sitting and
 tear down at the end.
@@ -551,7 +551,7 @@ answered by: v3 200
 
 Every call is logged to `gift_ml.online_predictions`: which version answered, the risk, and how long it took.
 
-### Chapter 20: an A/B test, and the teardown (`labs/ch13`)
+### Chapter 20: an A/B test, and the teardown (`labs/ch20`)
 
 ```bash
 python deploy/endpoint.py --project <test-project> split --version 4 --percent 10
@@ -574,11 +574,11 @@ gift-lapse-online: every model undeployed and the endpoint deleted; nothing is b
 The teardown is part of the lab, not an option. Check in the console (Vertex AI, Online prediction) that no
 endpoint is left.
 
-### Chapter 21: monitoring drift (`labs/ch14`)
+### Chapter 21: monitoring drift (`labs/ch21`)
 
 ```bash
-python labs/ch14/monitor.py --project <test-project>             # this week, as it really is
-python labs/ch14/monitor.py --project <test-project> --broken    # as if the web tracking had broken
+python labs/ch21/monitor.py --project <test-project>             # this week, as it really is
+python labs/ch21/monitor.py --project <test-project> --broken    # as if the web tracking had broken
 ```
 
 The first run creates a model monitor for the champion; each run starts a monitoring job that compares a week of
@@ -795,7 +795,7 @@ the account. If you do want to impersonate, grant yourself the role on that one 
 
 With your own (user) credentials, some APIs, the Policy Troubleshooter and Cloud Logging among them, must be told
 which project to bill the request to. Without one you get an error saying the API is not enabled, or that it requires
-a quota project. `labs/ch02/what_it_cannot_do.py` and `tools/job_logs.py` set it in the code
+a quota project. `labs/ch04/what_it_cannot_do.py` and `tools/job_logs.py` set it in the code
 (`creds.with_quota_project(project)`); for your own calls, run:
 
 ```bash

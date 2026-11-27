@@ -1,7 +1,7 @@
 """Chapter 14: Vertex AI Model Monitoring compares this week's customers with the training weeks, feature by feature.
 
-    python labs/ch14/monitor.py --project pw-test              # this week, as it really is
-    python labs/ch14/monitor.py --project pw-test --broken     # this week, with the web tracking broken
+    python labs/ch21/monitor.py --project pw-test              # this week, as it really is
+    python labs/ch21/monitor.py --project pw-test --broken     # this week, with the web tracking broken
 
 The first run creates a model monitor for the champion (a description of what the model learned from, and how much
 change is alarming); each run then starts a monitoring job on a week of data and prints the features that drifted.
