@@ -1,0 +1,15 @@
+                  champion     candidate    change
+version                  3             4          
+registered    27 Nov 14:58  27 Nov 15:32          
+test AUC            0.9109        0.9086   -0.0023
+gold                0.9204        0.9185   -0.0019
+silver              0.8598        0.8575   -0.0023
+bronze              0.8756        0.8699   -0.0057
+depth                    6            10          
+trees                   94           478          
+
+The gate already checked the floor and the margin. Your questions: is any tier worse in a way the business would mind?
+Is the gain worth a change in production? If yes:
+  python deploy/promote_vertex.py --test-project pw-ebook --prod-project pw-ebook-prod --version 4 \
+      --approved-by "<your name and role>" --reason "<why>"
+If no, do nothing: the champion stays, and this report is your record of looking.

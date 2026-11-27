@@ -1,0 +1,11 @@
+using monitor gift-lapse-risk-monitor (champion version 3)
+monitoring job 3912906796557139968 finished in 4.4 minutes
+  DRIFT sessions_7d                1.000 (threshold 0.1, raw-feature-drift)
+  DRIFT sessions_30d               1.000 (threshold 0.1, raw-feature-drift)
+  DRIFT searches_30d               1.000 (threshold 0.1, raw-feature-drift)
+  DRIFT product_views_30d          1.000 (threshold 0.1, raw-feature-drift)
+  DRIFT add_to_cart_30d            1.000 (threshold 0.1, raw-feature-drift)
+  DRIFT active_days_30d            1.000 (threshold 0.1, raw-feature-drift)
+  DRIFT tenure_days                0.387 (threshold 0.1, raw-feature-drift)
+  DRIFT open_tickets               0.310 (threshold 0.1, raw-feature-drift)
+  DRIFT loyalty_tier               0.256 (threshold 0.1, raw-feature-drift)

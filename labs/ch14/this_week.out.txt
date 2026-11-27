@@ -1,0 +1,4 @@
+using monitor projects/522129413870/locations/europe-west2/modelMonitors/8574026857769336832
+  DRIFT tenure_days                0.387 (threshold 0.1, raw-feature-drift)
+  DRIFT open_tickets               0.310 (threshold 0.1, raw-feature-drift)
+  DRIFT loyalty_tier               0.256 (threshold 0.1, raw-feature-drift)

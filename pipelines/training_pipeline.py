@@ -201,7 +201,7 @@ def main(a) -> int:
     out = Path(__file__).with_suffix(".json")
     compiler.Compiler().compile(training_pipeline, str(out))
     print("compiled", out.name)
-    if not a.run:
+    if not (a.run or a.schedule):
         return 0
     from google.cloud import aiplatform
     aiplatform.init(project=a.project, location=a.location)
@@ -212,7 +212,15 @@ def main(a) -> int:
     job = aiplatform.PipelineJob(
         display_name="gift-lapse-risk-full", template_path=str(out),
         pipeline_root=f"gs://{a.project}-gift-vertex/pipelines", parameter_values=params, enable_caching=a.cache)
-    job.submit(service_account=f"gift-pipelines@{a.project}.iam.gserviceaccount.com", experiment="gift-lapse-risk")
+    sa = f"gift-pipelines@{a.project}.iam.gserviceaccount.com"
+    if a.schedule:  # Chapter 22: run every week; what it registers waits for a person (deploy/promote_vertex.py)
+        sched = job.create_schedule(display_name="gift-lapse-risk-weekly", cron=a.schedule, service_account=sa)
+        print("schedule", sched.resource_name, "cron", a.schedule, "(UTC)")
+        if a.pause:
+            sched.pause()
+            print("schedule paused (resume it in the console, or with schedule.resume())")
+        return 0
+    job.submit(service_account=sa, experiment="gift-lapse-risk")
     print("submitted:", job.resource_name)
     if a.wait:
         job.wait()
@@ -229,6 +237,8 @@ if __name__ == "__main__":
     ap.add_argument("--learning-rate", type=float, default=0.1)
     ap.add_argument("--min-auc", type=float, default=0.85)
     ap.add_argument("--margin", type=float, default=0.005, help="how much worse than the champion is still allowed")
+    ap.add_argument("--schedule", help='run on a cron in UTC instead of once, e.g. "0 5 * * 1" (Mondays 05:00)')
+    ap.add_argument("--pause", action="store_true", help="create the schedule paused")
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--cache", action="store_true", help="reuse unchanged steps from earlier runs")
