@@ -14,4 +14,7 @@ pipelines/*.json
 *.tfstate
 *.tfstate.*
 terraform.tfvars
+terraform/imports.tf
+tfplan
+*.tfplan
 crash.log

@@ -7,9 +7,9 @@
 #   1. cp imports.tf.example imports.tf
 #   2. replace pw-ebook, pw-ebook-prod and the test project's number 522129413870 with your own, if they differ
 #      (gcloud projects describe <test project> --format="value(projectNumber)")
-#   3. terraform plan        reads only: shows "47 to import" (checked: 0 to add, 0 to change, 0 to destroy)
-#   4. terraform apply       takes them into the state (and makes those differences, if any)
-#   5. delete imports.tf     the blocks have done their job; leaving them is harmless but noisy
+#   3. terraform plan -out tfplan   reads only: shows "47 to import, 0 to add, 0 to change, 0 to destroy"
+#   4. terraform apply tfplan       takes them into the state (applied live on 2026-11-27: 47 imported, 0 changed)
+#   5. delete imports.tf and tfplan the blocks have done their job; then terraform plan says "No changes"
 #
 # Import blocks need Terraform 1.5 or later. They change nothing in Google Cloud by themselves.
 # The GitHub environments (manage_github = true) are not listed: if they exist already, import them with

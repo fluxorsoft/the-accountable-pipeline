@@ -208,13 +208,20 @@ exist, and `apply` would fail with "already exists" errors. That is expected. Ad
 
 ```bash
 cp imports.tf.example imports.tf  # edit the project IDs and the test project's number if yours differ
-terraform plan                    # should say: 47 to import, 0 to add, 0 to change, 0 to destroy
-terraform apply                   # takes them into Terraform's state; changes nothing in Google Cloud
-rm imports.tf
+terraform init
+terraform plan -out tfplan        # should say: 47 to import, 0 to add, 0 to change, 0 to destroy
+terraform apply tfplan            # applies exactly that plan: "47 imported, 0 added, 0 changed, 0 destroyed"
+rm imports.tf tfplan              # the blocks have done their job
+terraform plan                    # should say: No changes. Your infrastructure matches the configuration.
 ```
 
-The example was checked against the book's projects: its plan reported `47 to import, 0 to add, 0 to change,
-0 to destroy`, which means the Terraform files describe exactly what the scripts made.
+Read the plan before you apply it. Imports and `0 to change` are what you want. If it shows anything to destroy or
+replace (`-/+`), or a change to an IAM policy, stop: something in your projects differs from the scripts' setup.
+Every grant here is a `*_iam_member` resource, which adds one member to one role and never removes anyone else's.
+
+This was run for real on the book's projects on 2026-11-27: `47 imported, 0 added, 0 changed, 0 destroyed`, then
+`No changes`, then the train workflow signed in keylessly and submitted its pipeline as before (the record is in
+[docs/live-test-2026-11-27.md](docs/live-test-2026-11-27.md)).
 
 ### The GitHub side
 
@@ -236,9 +243,22 @@ terraform apply -var manage_github=true -var 'production_reviewer_ids=[12345678]
 
 ### Keeping the state
 
-Terraform remembers what it created in `terraform.tfstate`. It is git-ignored (it can hold project details) and lives
-only on your machine. For a team, keep it in a Cloud Storage bucket: uncomment the `backend "gcs"` block in
-`versions.tf` and run `terraform init -migrate-state`.
+Terraform remembers what it manages in `terraform.tfstate`, in the `terraform/` folder. It holds no keys or
+passwords (nothing here creates a key), but it does list your project IDs, project number and account emails, so it
+is git-ignored and lives only on your machine. So are `terraform.tfvars`, `imports.tf`, saved plans (`tfplan`) and
+the `.terraform/` folder of downloaded providers. `.terraform.lock.hcl` IS committed: it pins the provider versions
+that were tested.
+
+- **Keep the file.** Every later `plan` compares the configuration with it. `terraform.tfstate.backup` is the
+  version before the last apply.
+- **If you lose it**, nothing in Google Cloud changes, but Terraform no longer knows it manages anything, and its
+  next plan wants to create all 47 things again. Adopt them again with `imports.tf` (above).
+- **One person at a time.** A local file has no lock: two people applying from two copies overwrite each other's
+  state. For a team, keep it in a Cloud Storage bucket instead (with versioning on, so old states can be recovered):
+  uncomment the `backend "gcs"` block in `versions.tf` and run `terraform init -migrate-state`. The bucket backend
+  also locks the state while someone applies.
+- **Destroy removes what was adopted too.** Once imported, the script-made resources belong to Terraform, and
+  `terraform destroy` would delete them. If you only want Terraform to forget them, use `terraform state rm`.
 
 ## Or: setting up the projects with the scripts
 

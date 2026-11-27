@@ -58,11 +58,16 @@ resource "google_bigquery_dataset" "gift_ml" {
   project    = var.project_id
   dataset_id = "gift_ml"
   location   = var.location
-  # What it holds: batch predictions, the weekly at-risk list, approval records and online calls. (No description
-  # is set, so that a dataset made by setup_vertex.py imports with no change.)
+  # What it holds: batch predictions, the weekly at-risk list, approval records and online calls.
   # Never delete the tables with the dataset: destroy refuses while it holds tables.
   delete_contents_on_destroy = false
   depends_on                 = [google_project_service.api]
+
+  # gift_ml is shared with Book 1, whose labs (and their own Terraform) may give it a description. Terraform here
+  # leaves the description alone, so the two never undo each other.
+  lifecycle {
+    ignore_changes = [description]
+  }
 }
 
 # WRITER on gift_ml (the dataset role behind roles/bigquery.dataEditor).
