@@ -1,0 +1,4 @@
+run gift-weekly-at-risk: SUCCEEDED in 19.1 minutes
+  prepare                      SUCCEEDED    1.5 min
+  batch-predict                SUCCEEDED   16.1 min
+  write-list                   SUCCEEDED    1.4 min

@@ -1,0 +1,12 @@
+Undeploying Endpoint model: projects/522129413870/locations/europe-west2/endpoints/4126539706810761216
+Undeploy Endpoint model backing LRO: projects/522129413870/locations/europe-west2/endpoints/4126539706810761216/operations/1591215495460159488
+Endpoint model undeployed. Resource name: projects/522129413870/locations/europe-west2/endpoints/4126539706810761216
+Undeploying Endpoint model: projects/522129413870/locations/europe-west2/endpoints/4126539706810761216
+Undeploy Endpoint model backing LRO: projects/522129413870/locations/europe-west2/endpoints/4126539706810761216/operations/3029552626451611648
+Endpoint model undeployed. Resource name: projects/522129413870/locations/europe-west2/endpoints/4126539706810761216
+Deleting Endpoint : projects/522129413870/locations/europe-west2/endpoints/4126539706810761216
+Endpoint deleted. . Resource name: projects/522129413870/locations/europe-west2/endpoints/4126539706810761216
+Deleting Endpoint resource: projects/522129413870/locations/europe-west2/endpoints/4126539706810761216
+Delete Endpoint backing LRO: projects/522129413870/locations/europe-west2/operations/878380116940423168
+Endpoint resource projects/522129413870/locations/europe-west2/endpoints/4126539706810761216 deleted.
+gift-lapse-online: every model undeployed and the endpoint deleted; nothing is billed now

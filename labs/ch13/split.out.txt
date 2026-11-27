@@ -1,0 +1,2 @@
+challenger version 4 deployed in 5.0 minutes
+traffic: v4 10%, v3 90%

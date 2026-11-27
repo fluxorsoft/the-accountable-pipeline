@@ -1,0 +1,9 @@
+run gift-lapse-risk-full: FAILED in 2.2 minutes
+  extract                      NOT_TRIGGERED   0.0 min
+  train                        NOT_TRIGGERED   0.0 min
+  condition-1                  NOT_TRIGGERED   0.0 min
+  evaluate                     NOT_TRIGGERED   0.0 min
+  gate                         NOT_TRIGGERED   0.0 min
+  check-contract               FAILED       2.2 min
+      error: The replica workerpool0-0 exited with a non-zero status of 1. Termination reason: Error. To find out more about why your job exited please check the logs: https://console.cloud.google.com/logs/viewer?project=522129413870&resource=ml_job%2Fjob_id%2F7797558205864738816&advancedFilter=resource.type%3D%
+RuntimeError: DATA CONTRACT BROKEN: only 4428 training rows (expected at least 100000)

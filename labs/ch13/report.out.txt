@@ -1,0 +1,2 @@
+v3: 652 calls, average risk 0.291, median 46 ms
+v4: 48 calls, average risk 0.344, median 52 ms

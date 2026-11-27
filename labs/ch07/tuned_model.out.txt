@@ -1,0 +1,11 @@
+run gift-lapse-risk-full: SUCCEEDED in 9.6 minutes
+  extract                      SKIPPED      0.0 min
+      bigquery_job 8d3126d9-ecbe-4775-ba3d-a6bbe2456eb9, rows 433274, until 2026-08-10
+  condition-1                  SUCCEEDED    2.4 min
+  train                        SUCCEEDED    2.9 min
+      evaluation_roc_auc 0.9145, learning_rate 0.02, max_depth 10, trees 478
+  evaluate                     SUCCEEDED    2.2 min
+      false_negatives 7284, false_positives 5790, precision 0.7486, recall 0.703, test_roc_auc 0.9086, test_roc_auc_bronze 0.8699, test_roc_auc_gold 0.9185, test_roc_auc_silver 0.8575, test_rows 90733, true_negatives 60421, true_positives 17238
+  check-contract               SKIPPED      0.0 min
+  gate                         SUCCEEDED    2.0 min
+  register                     SUCCEEDED    2.4 min

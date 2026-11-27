@@ -82,7 +82,7 @@ def call(a):
     x = pd.get_dummies(df.drop(columns=["customer_id"]), columns=["country", "loyalty_tier"], dtype=float) \
         .reindex(columns=cols, fill_value=0.0).astype(float)
     rows, times = [], []
-    for cid, inst in zip(df["customer_id"], x.to_numpy().tolist()):
+    for cid, inst in zip(df["customer_id"], x.to_numpy().tolist(), strict=False):
         inst = [None if v != v else v for v in inst]  # NaN (a missing value) is sent as null
         t0 = time.perf_counter()
         r = ep.predict(instances=[inst])
