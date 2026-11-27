@@ -1,0 +1,10 @@
+APIs on: aiplatform, bigquery, storage, artifactregistry
+service account gift-pipelines@pw-ebook-prod.iam.gserviceaccount.com
+project: roles/aiplatform.user
+project: roles/bigquery.jobUser
+project: roles/logging.logWriter
+it may act as itself (pipelines start their steps as the same account)
+bucket gs://pw-ebook-prod-gift-vertex: object admin for the account
+dataset pw-ebook.gift_gold: reader for the account
+dataset pw-ebook-prod.gift_ml: writer for the account
+note: new grants can take a few minutes to apply everywhere

@@ -1,0 +1,16 @@
+# Tools you run on your own machine. The pipeline steps pin their own packages inside each component.
+# Install into .venv: .venv/bin/pip install -r requirements.txt   (on Windows: .venv\Scripts\pip)
+kfp==2.13.0                    # writes and compiles the pipelines
+google-cloud-aiplatform==1.165.1  # runs them on Vertex AI, the registry, endpoints, tuning
+google-cloud-bigquery==3.47.0
+google-cloud-storage==3.17.2
+google-auth==2.63.1
+protobuf==4.25.9               # kfp 2.13 needs protobuf below 5
+db-dtypes==1.9.0               # BigQuery dates in pandas
+pandas==3.1.1
+pyarrow==26.0.1
+numpy==2.4.6                   # the data generator: the same version as Book 1, so the data is identical
+gcsfs==2024.12.0               # read gs:// files from pandas (Chapter 1)
+xgboost==3.2.0                 # Chapter 1 on your laptop; the pipelines use 2.1 to match the serving container
+scikit-learn==1.9.1
+ruff==0.8.6                    # the checks CI runs

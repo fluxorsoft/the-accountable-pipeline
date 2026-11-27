@@ -1,0 +1,15 @@
+Training script copied to:
+gs://pw-ebook-gift-vertex/staging/aiplatform-2026-11-27-13:31:48.103-aiplatform_custom_trainer_script-0.1.tar.gz.
+Creating HyperparameterTuningJob
+HyperparameterTuningJob created. Resource name: projects/522129413870/locations/europe-west2/hyperparameterTuningJobs/3309158227236618240
+To use this HyperparameterTuningJob in another session:
+hpt_job = aiplatform.HyperparameterTuningJob.get('projects/522129413870/locations/europe-west2/hyperparameterTuningJobs/3309158227236618240')
+tuning job: SUCCEEDED, 8 trials in 36.9 minutes
+  trial  7: AUC 0.9148  max_depth 10, learning_rate 0.020, min_child_weight 1.0, subsample 0.60
+  trial  5: AUC 0.9139  max_depth 9, learning_rate 0.039, min_child_weight 1.2, subsample 0.71
+  trial  6: AUC 0.9139  max_depth 10, learning_rate 0.021, min_child_weight 3.2, subsample 0.73
+  trial  8: AUC 0.9134  max_depth 10, learning_rate 0.084, min_child_weight 1.0, subsample 0.82
+  trial  3: AUC 0.9129  max_depth 8, learning_rate 0.042, min_child_weight 2.4, subsample 0.75
+  trial  4: AUC 0.9124  max_depth 7, learning_rate 0.023, min_child_weight 2.2, subsample 0.83
+  trial  1: AUC 0.9119  max_depth 7, learning_rate 0.077, min_child_weight 4.5, subsample 0.80
+  trial  2: AUC 0.9105  max_depth 6, learning_rate 0.137, min_child_weight 6.5, subsample 0.85

@@ -1,0 +1,2 @@
+433274 rows up to 2026-08-10 -> gs://pw-ebook-gift-vertex/snapshots/lapse_until_2026-08-10.parquet
+fingerprint sha256 a5bcb7ec6e01caca, 9.0 MB

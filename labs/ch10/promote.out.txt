@@ -1,0 +1,9 @@
+candidate gift-lapse-risk version 1 in pw-ebook: test AUC 0.9109
+prod champion: none yet
+copied 3 files to gs://pw-ebook-prod-gift-vertex/models/gift-lapse-risk/test-version-1
+prod registry: version 1 is now champion
+approval recorded in pw-ebook-prod.gift_ml.vertex_model_approvals
+Getting versions for projects/522129413870/locations/europe-west2/models/6604108840097021952
+Merging version aliases for projects/522129413870/locations/europe-west2/models/6604108840097021952
+Completed merging version aliases for projects/522129413870/locations/europe-west2/models/6604108840097021952
+test registry: version 1 is champion too, so the gate compares with it

@@ -1,0 +1,12 @@
+433274 rows, 32 inputs; trained 110 trees on this laptop
+test AUC 0.911 in 13 seconds
+
+What this did not do:
+  - check the data before training (a broken feed would train a broken model)
+  - record which data, code, packages and settings made this score
+  - compare with the model already in use, or stop a worse one
+  - keep the model anywhere but this laptop, with a version and an owner
+  - get a person's approval before it reaches customers
+  - score customers every week without someone pressing run
+  - notice when this week's customers stop looking like the training weeks
+

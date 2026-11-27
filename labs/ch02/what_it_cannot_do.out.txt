@@ -1,0 +1,13 @@
+what gift-pipelines@pw-ebook.iam.gserviceaccount.com may do:
+  read the feature tables (gift_gold)        allowed  
+  change the feature tables (gift_gold)      refused  
+  read raw customer changes (gift_bronze)    refused  
+  read clean history (gift_silver)           refused  
+  write predictions (gift_ml)                allowed  
+  run queries in the project                 allowed  
+  write files in its own bucket              allowed  
+  list every bucket in the project           refused  
+  run pipelines and training jobs            allowed  
+  give itself more roles                     refused  
+  create other service accounts              refused  
+no surprises

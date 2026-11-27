@@ -1,0 +1,10 @@
+run gift-lapse-risk-full: SUCCEEDED in 2.3 minutes
+  gate                         SUCCEEDED    2.2 min
+  check-contract               SKIPPED      0.0 min
+  evaluate                     SKIPPED      0.0 min
+      false_negatives 7587, false_positives 5240, precision 0.7637, recall 0.6906, test_roc_auc 0.9085, test_roc_auc_bronze 0.8747, test_roc_auc_gold 0.9173, test_roc_auc_silver 0.8616, test_rows 90733, true_negatives 60971, true_positives 16935
+  extract                      SKIPPED      0.0 min
+      bigquery_job 46ecb712-9039-4ab8-8908-b557a301d8ad, rows 433274, until 2026-08-10
+  train                        SKIPPED      0.0 min
+      evaluation_roc_auc 0.906, learning_rate 0.02, max_depth 1, trees 500
+  condition-1                  NOT_TRIGGERED   0.0 min
