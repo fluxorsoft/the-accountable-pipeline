@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 
 from kfp import compiler, dsl
+from typing import NamedTuple
+
 from kfp.dsl import Dataset, Input, Metrics, Model, Output
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -25,6 +27,31 @@ PACKAGES = ["pandas==2.2.3", "pyarrow==18.1.0", "xgboost==2.1.4", "scikit-learn=
 BASE = "python:3.11-slim"
 MODEL_NAME = "gift-lapse-risk"
 SERVING_IMAGE = "europe-docker.pkg.dev/vertex-ai/prediction/xgboost-cpu.2-1:latest"
+
+
+@dsl.component(base_image=BASE, packages_to_install=PACKAGES)
+def resolve_dates(project: str, location: str, until: str, train_until: str, evaluate_until: str) -> NamedTuple(
+        "Dates", [("until", str), ("train_until", str), ("evaluate_until", str)]):
+    """Fixed dates pass straight through (the book's labs use them, so every run is comparable).
+
+    With until="latest" (the weekly schedule, Chapter 22) the cut-off is the newest Monday whose 90-day label is
+    complete, and the windows move with it: the last 10 weeks are the test weeks, the 8 before them evaluate, and
+    everything earlier trains. A scheduled run therefore learns from newer weeks each time, instead of repeating
+    the same ones.
+    """
+    import datetime as dt
+    from collections import namedtuple
+
+    from google.cloud import bigquery
+    out = namedtuple("Dates", ["until", "train_until", "evaluate_until"])
+    if until != "latest":
+        return out(until, train_until, evaluate_until)
+    newest = list(bigquery.Client(project=project, location=location).query(
+        f"SELECT MAX(snapshot_date) AS d FROM `{project}.gift_gold.lapse_entities`").result())[0].d
+    ev = newest - dt.timedelta(weeks=10)
+    tr = ev - dt.timedelta(weeks=8)
+    print(f"latest labelled week {newest}: train before {tr}, evaluate {tr} to {ev}, test from {ev}")
+    return out(newest.isoformat(), tr.isoformat(), ev.isoformat())
 
 
 @dsl.component(base_image=BASE, packages_to_install=PACKAGES)
@@ -181,6 +208,9 @@ def register(project: str, location: str, model_name: str, serving_image: str, c
 def training_pipeline(project: str, location: str = "europe-west2", until: str = "2026-08-10",
                       train_until: str = "2026-04-06", evaluate_until: str = "2026-06-01",
                       max_depth: int = 6, learning_rate: float = 0.1, min_auc: float = 0.85, margin: float = 0.005):
+    d = resolve_dates(project=project, location=location, until=until, train_until=train_until,
+                      evaluate_until=evaluate_until).set_display_name("fix the dates")
+    until, train_until, evaluate_until = (d.outputs["until"], d.outputs["train_until"], d.outputs["evaluate_until"])
     c = check_contract(project=project, location=location, until=until).set_display_name("check the data contract")
     rows = extract(project=project, location=location, sql=TRAINING_SQL, until=until).after(c)
     rows.set_display_name("extract from BigQuery")
@@ -213,6 +243,8 @@ def main(a) -> int:
         display_name="gift-lapse-risk-full", template_path=str(out),
         pipeline_root=f"gs://{a.project}-gift-vertex/pipelines", parameter_values=params, enable_caching=a.cache)
     sa = f"gift-pipelines@{a.project}.iam.gserviceaccount.com"
+    if a.schedule and not a.until:
+        params["until"] = "latest"  # a schedule must move forward: train on the newest labelled weeks each time
     if a.schedule:  # Chapter 22: run every week; what it registers waits for a person (deploy/promote_vertex.py)
         sched = job.create_schedule(display_name="gift-lapse-risk-weekly", cron=a.schedule, service_account=sa)
         print("schedule", sched.resource_name, "cron", a.schedule, "(UTC)")
@@ -232,7 +264,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
     ap.add_argument("--location", default="europe-west2")
-    ap.add_argument("--until", help="the newest snapshot date to train on")
+    ap.add_argument("--until", help='the newest snapshot date to train on, or "latest" (the schedule uses it)')
     ap.add_argument("--max-depth", type=int, default=6)
     ap.add_argument("--learning-rate", type=float, default=0.1)
     ap.add_argument("--min-auc", type=float, default=0.85)
