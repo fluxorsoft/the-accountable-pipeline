@@ -7,3 +7,11 @@ pull request #1, a typo on purpose (untl instead of until): checks failed in 18s
 run gift-lapse-risk-full: SUCCEEDED in 19.1 minutes
   train                        SUCCEEDED    3.1 min
       evaluation_roc_auc 0.911, learning_rate 0.1, max_depth 6, trees 94
+
+promote (workflow_dispatch, environment production, version=4, run 46064689021): SUCCEEDED in 44s
+  candidate gift-lapse-risk version 4 in pw-ebook: test AUC 0.9086
+  prod champion: version 2, test AUC 0.9109
+  copied 3 files to gs://pw-ebook-prod-gift-vertex/models/gift-lapse-risk/test-version-4
+  prod registry: version 3 is now champion
+  approved_by recorded: "no reviewer (started by <actor>)": the environment has no required reviewers (private repo, Free plan)
+  -> the 0.005 margin let a model 0.0023 worse through; no person was in the loop. Rolled back by hand: labs/ch23/rollback.out.txt
