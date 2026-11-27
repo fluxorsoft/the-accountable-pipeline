@@ -1,0 +1,6 @@
+candidate gift-lapse-risk version 3 in pw-ebook: test AUC 0.9109
+prod champion: version 1, test AUC 0.9109
+copied 3 files to gs://pw-ebook-prod-gift-vertex/models/gift-lapse-risk/test-version-3
+prod registry: version 2 is now champion
+approval recorded in pw-ebook-prod.gift_ml.vertex_model_approvals
+test registry: version 3 is champion too, so the gate compares with it

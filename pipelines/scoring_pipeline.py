@@ -88,9 +88,8 @@ def batch_predict(project: str, location: str, model_name: str, version: str, in
         "model": f"{parent.resource_name}@{version}",
         "input_config": {"instances_format": "bigquery",
                          "bigquery_source": {"input_uri": f"bq://{project}.gift_ml.vertex_scoring_input"}},
-        # send the f_ columns, in table order, as one list per customer; the excluded columns are not sent to the
-        # model but are copied to the output table, so each answer keeps its customer_id
-        "instance_config": {"instance_type": "array", "excluded_fields": ["customer_id", "snapshot_date"]},
+        # send the f_ columns, in this order, as one list per customer (the model knows nothing about names)
+        "instance_config": {"instance_type": "array", "included_fields": [f"f_{i:03d}" for i in range(inputs)]},
         "output_config": {"predictions_format": "bigquery",
                           "bigquery_destination": {"output_uri": f"bq://{project}.gift_ml"}},
         "dedicated_resources": {"machine_spec": {"machine_type": "n1-standard-2"},
@@ -106,7 +105,24 @@ def batch_predict(project: str, location: str, model_name: str, version: str, in
         raise RuntimeError(f"batch prediction {job.state.name}: {job.error.message}")
     out = job.output_info.bigquery_output_dataset.removeprefix("bq://") + "." + job.output_info.bigquery_output_table
     took = (job.end_time - job.start_time).total_seconds() / 60 if job.start_time else 0
-    print(f"predictions in {out}; the job took {took:.1f} minutes")
+    # A batch job can "succeed" while every row failed: failed rows go to an errors_ table beside the predictions.
+    # So count both, and stop the pipeline if more than a handful failed.
+    from google.cloud import bigquery
+    from google.api_core.exceptions import NotFound
+    bq = bigquery.Client(project=project, location=location)
+    errors_table = out.replace(".predictions_", ".errors_")
+    try:
+        failed = bq.get_table(errors_table).num_rows
+    except NotFound:
+        failed = 0
+    try:
+        scored = bq.get_table(out).num_rows
+    except NotFound:
+        scored = 0
+    print(f"{scored} customers scored, {failed} failed, in {took:.1f} minutes; predictions in {out}")
+    if failed > max(10, scored // 100):
+        first = list(bq.query(f"SELECT TO_JSON_STRING(prediction_error) AS e FROM `{errors_table}` LIMIT 1").result())
+        raise RuntimeError(f"{failed} rows failed to score (limit 1%). First error: {first[0].e[:500] if first else '?'}")
     return out
 
 
@@ -122,10 +138,10 @@ def write_list(project: str, location: str, predictions: str, version: str) -> s
     DELETE FROM `{project}.gift_ml.weekly_at_risk_vertex`
     WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{project}.gift_ml.vertex_scoring_input`);
     INSERT `{project}.gift_ml.weekly_at_risk_vertex`
-    SELECT i.snapshot_date, customer_id, p.prediction AS risk,
-           IF(p.prediction >= 0.7, 'call', 'email') AS action, '{version}', CURRENT_TIMESTAMP()
+    SELECT i.snapshot_date, customer_id, CAST(p.prediction AS FLOAT64) AS risk,
+           IF(CAST(p.prediction AS FLOAT64) >= 0.7, 'call', 'email') AS action, '{version}', CURRENT_TIMESTAMP()
     FROM `{predictions}` p JOIN `{project}.gift_ml.vertex_scoring_input` i USING (customer_id)
-    WHERE p.prediction >= 0.4;
+    WHERE CAST(p.prediction AS FLOAT64) >= 0.4;  -- the prebuilt container returns the risk as text
     SELECT action, COUNT(*) AS customers, ROUND(AVG(risk), 3) AS average_risk
     FROM `{project}.gift_ml.weekly_at_risk_vertex`
     WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{project}.gift_ml.vertex_scoring_input`)

@@ -95,7 +95,12 @@ def train(data: Input[Dataset], train_until: str, evaluate_until: str, max_depth
     metrics.log_metric("max_depth", max_depth)
     metrics.log_metric("learning_rate", learning_rate)
     os.makedirs(model.path, exist_ok=True)
-    clf.get_booster().save_model(os.path.join(model.path, "model.bst"))
+    # The serving container sends each customer as a plain list of numbers, without names, so the saved model must
+    # not expect names: they are dropped here, and columns.json keeps the order instead.
+    booster = clf.get_booster()
+    booster.feature_names = None
+    booster.feature_types = None
+    booster.save_model(os.path.join(model.path, "model.bst"))
     with open(os.path.join(model.path, "columns.json"), "w") as f:
         json.dump(list(x.columns), f)
     model.metadata.update({"framework": "xgboost", "train_until": train_until, "evaluate_until": evaluate_until})
@@ -118,7 +123,7 @@ def evaluate(data: Input[Dataset], model: Input[Model], evaluate_until: str, met
                        dtype=float).reindex(columns=cols, fill_value=0.0).astype(float)
     booster = xgb.Booster()
     booster.load_model(os.path.join(model.path, "model.bst"))
-    p = booster.predict(xgb.DMatrix(x.values, feature_names=cols))
+    p = booster.predict(xgb.DMatrix(x.values))  # plain lists, exactly as the serving container will send them
     y = test["lapsed"].astype(int)
     auc = float(roc_auc_score(y, p))
     tn, fp, fn, tp = confusion_matrix(y, p >= 0.5).ravel()
