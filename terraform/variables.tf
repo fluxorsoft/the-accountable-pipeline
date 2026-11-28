@@ -38,7 +38,7 @@ variable "manage_github" {
 }
 
 variable "production_reviewer_ids" {
-  description = "With manage_github = true: numeric GitHub user IDs who must approve every production job (gh api users/<login> --jq .id). Required reviewers need a public repository, or GitHub Team or Enterprise for a private one."
+  description = "With manage_github = true: numeric GitHub user IDs who must approve every production job (gh api users/<login> --jq .id). Required reviewers need a public repository, or GitHub Enterprise for a private one."
   type        = list(number)
   default     = []
 }

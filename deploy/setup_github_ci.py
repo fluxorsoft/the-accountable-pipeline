@@ -121,7 +121,7 @@ def main(a) -> int:
                            capture_output=True)
         print(f"GitHub environment '{env}': {', '.join(values)}")
     print("note: new grants can take a few minutes to apply; add required reviewers to 'production' in the repository "
-          "settings (public repositories, or GitHub Team or Enterprise for private ones)")
+          "settings (public repositories, or GitHub Enterprise for private ones)")
     return 0
 
 

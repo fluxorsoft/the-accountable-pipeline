@@ -679,8 +679,8 @@ Promotion must wait for a named person. In the repository, open Settings, Enviro
 **Required reviewers** and add one or more people. The promote job then pauses until one of them approves, and GitHub
 records who and when.
 
-Required reviewers are free on **public** repositories. On a **private** repository they need **GitHub Team or
-Enterprise**; on GitHub Free a private repository cannot have environment protection rules, so the promote job would
+Required reviewers are free on **public** repositories. On a **private** repository they need **GitHub
+Enterprise**; on GitHub Free, Pro and Team a private repository cannot have required reviewers, so the promote job would
 not wait for anyone. If that is your case, do not rely on CI for the approval: run `promote_vertex.py` by hand as the
 approver, as in Chapter 16.
 
