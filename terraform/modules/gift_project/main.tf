@@ -63,8 +63,8 @@ resource "google_bigquery_dataset" "gift_ml" {
   delete_contents_on_destroy = false
   depends_on                 = [google_project_service.api]
 
-  # gift_ml is shared with Book 1, whose labs (and their own Terraform) may give it a description. Terraform here
-  # leaves the description alone, so the two never undo each other.
+  # gift_ml may be shared with other labs, whose own Terraform may give it a description. Terraform here leaves the
+  # description alone, so the two never undo each other.
   lifecycle {
     ignore_changes = [description]
   }

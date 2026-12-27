@@ -9,7 +9,7 @@ protobuf==4.25.9               # kfp 2.13 needs protobuf below 5
 db-dtypes==1.9.0               # BigQuery dates in pandas
 pandas==3.1.1
 pyarrow==26.0.1
-numpy==2.4.6                   # the data generator: the same version as Book 1, so the data is identical
+numpy==2.4.6                   # the data generator: a pinned version, so the data is identical on every run
 gcsfs==2024.12.0               # read gs:// files from pandas (Chapter 1)
 xgboost==3.2.0                 # Chapter 1 on your laptop; the pipelines use 2.1 to match the serving container
 scikit-learn==1.9.1

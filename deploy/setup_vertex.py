@@ -2,8 +2,8 @@
 
     python deploy/setup_vertex.py --project <project> [--features-project <project>] [--location europe-west2]
 
---features-project is the project that holds gift_gold, if not this one (prod reads the shared features in test,
-as in Book 1).
+--features-project is the project that holds gift_gold, if not this one (prod reads the shared features in
+test).
 
 Creates:
   - the bucket gs://<project>-gift-vertex: pipeline files, model files, batch inputs and outputs;

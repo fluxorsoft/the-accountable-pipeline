@@ -1,7 +1,7 @@
 # The Accountable Pipeline: the lab repository
 
-This is the code for **Book 2** of the Governed MLOps on Google Cloud series, *The Accountable Pipeline: MLOps on
-Vertex AI with Experiments, Approval-Gated Releases and Monitored Serving*.
+This is the code for the book *The Accountable Pipeline: MLOps on Vertex AI with Experiments, Approval-Gated
+Releases and Monitored Serving*.
 
 The book follows one model from a notebook on a laptop to a governed service in production. The model predicts which
 customers of an online gift retailer are about to stop buying ("lapse"), so that a retention team can call or email
@@ -49,19 +49,20 @@ The data is invented by `data/generate.py`: no record describes a real person or
 
 ## How the labs map to the book
 
-The lab folders are numbered from the book's first draft, and the comments in the code use those numbers. The table
-gives the chapter each lab belongs to in the book as published; if your edition numbers them differently, go by the
-chapter title.
+Each lab folder is numbered after its chapter in the book, and the comments in the code use the same numbers. If your
+edition numbers the chapters differently, go by the chapter title.
 
 | Lab folder | What you do | Book chapter |
 |---|---|---|
 | `labs/ch01` | Train the model in a "notebook" on your laptop, and list what it did not do | 1. From notebook to production |
 | `labs/ch04` | Set up the projects, then check what the pipelines' account can and cannot do | 4. Projects, identities and least privilege |
+| `labs/ch08` | Build the training table and run the leakage test, on an honest and a leaky copy | 8. Features without leakage |
 | `labs/ch09` | Your first pipeline: extract, train, evaluate | 9. Your first pipeline |
 | `labs/ch10` | The full pipeline with a data contract; watch the contract stop a run | 10. Data contracts as a pipeline step (and 15, the registry) |
 | `labs/ch11` | Compare runs in Vertex AI Experiments; freeze a snapshot | 11. Reproducible runs |
 | `labs/ch12` | A hyperparameter tuning job, then train the tuned challenger | 12. Training at scale |
 | `labs/ch13` | A weak model meets the gate, strict and with a margin | 13. Evaluation gates |
+| `labs/ch14` | Explain the champion: TreeSHAP, and slices by country | 14. Explaining a model |
 | `labs/ch16` | Promote a model from test to prod with an approval record | 16. Promotion between projects with an approval |
 | `labs/ch17` | Score this week's customers with a batch job | 17. Batch prediction |
 | `labs/ch19` | Deploy the champion to an online endpoint and call it | 19. Online endpoints |
@@ -69,9 +70,11 @@ chapter title.
 | `labs/ch21` | Vertex AI Model Monitoring: this week, and a week with broken web tracking | 21. Monitoring drift and performance |
 | `labs/ch22` | A weekly training schedule (paused) and the review a person does | 22. Retraining with a person in the loop |
 | `labs/ch23` | CI/CD: checks on every pull request, keyless training and promotion | 23. CI/CD in GitHub |
+| `labs/ch24` | Lineage from prod back to BigQuery; real cost from the billing export | 24. Lineage, cost and security |
+| `labs/ch25` | Synthetic customers, with fidelity, usefulness and privacy checks | 25. Synthetic data for safe sharing |
 
-The chapters without a lab (machine learning from zero, governance, networks, data quality, explaining a model,
-serving layers, lineage and cost) are reading chapters; some of them reuse what the labs above built.
+The chapters without a lab (machine learning from zero, governance, networks, data quality, serving layers, and the
+platform chapter) are reading chapters; the rest reuse what the labs above built.
 
 ## Prerequisites
 
@@ -289,8 +292,7 @@ scripts and move to Terraform, use the import file above.
 
 ## The data foundation: Dataform or dbt
 
-The pipelines read the feature tables in `<test-project>.gift_gold`. They are the same tables as in Book 1, built
-from the same invented data, so the two books' results can be compared.
+The pipelines read the feature tables in `<test-project>.gift_gold`, built from the invented data in `data/`.
 
 ```bash
 python data/generate.py                                     # writes data/out/*.parquet (git-ignored)
@@ -303,7 +305,7 @@ python deploy/deploy_dataform.py status --project <test-project>
 `setup` creates a Dataform repository (`gift-feature-tables`) with the code in `dataform/`, a service account
 `dataform-gift` that can read `gift_bronze` and write `gift_silver`, `gift_gold` and `gift_assertions`, and two
 schedules (silver every hour, gold on Mondays at 04:00). `run` builds everything now. This part is not in Terraform:
-it belongs to the data team, and Book 1 covers it in depth.
+it belongs to the data team.
 
 ### With dbt instead
 
@@ -369,6 +371,20 @@ what gift-pipelines@pw-ebook.iam.gserviceaccount.com may do:
   create other service accounts              refused
 no surprises
 ```
+
+### Chapter 8: the leakage test (`labs/ch08`)
+
+After the data foundation is built, build the training table and test it; then do the same for the deliberately
+leaky copy:
+
+```bash
+python tools/run_sql.py labs/ch08/training_table.sql --project <test-project>
+python tools/run_sql.py labs/ch08/leakage_test.sql --project <test-project>
+python tools/run_sql.py labs/ch08/leaky_training_table.sql --project <test-project>
+python tools/run_sql.py labs/ch08/leakage_test_leaky.sql --project <test-project>
+```
+
+Expect 0 rows that disagree on the honest table, and thousands on the leaky one.
 
 ### Chapter 9: your first pipeline (`labs/ch09`)
 
@@ -717,7 +733,7 @@ Undo it in this order:
 1. **The endpoint**, if any: `python deploy/endpoint.py --project <test-project> teardown`.
 2. **Schedules**: in the console, Vertex AI, Pipelines, Schedules, delete `gift-lapse-risk-weekly` and
    `gift-weekly-at-risk` (in each project). Dataform's schedules: delete the repository `gift-feature-tables` in
-   Dataform, or keep it if Book 1's labs still use it.
+   Dataform, or keep it if other work still uses it.
 3. **The model monitor**: Vertex AI, Monitoring, delete `gift-lapse-risk-monitor`.
 4. **Models**: Vertex AI, Model Registry, delete `gift-lapse-risk` in each project (undeploy first if it is on an
    endpoint).

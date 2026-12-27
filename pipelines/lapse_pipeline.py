@@ -4,7 +4,7 @@
 
 Compiles the pipeline to lapse_pipeline.json; with --run, submits it to Vertex AI Pipelines as gift-pipelines.
 Each step is a small Python function that runs in its own container. The data, the split and the model are the same
-as in Book 1 (Chapters 11 and 12), so the two books' results can be compared.
+as in the notebook of Chapter 1.
 """
 
 import argparse
@@ -52,7 +52,7 @@ def extract(project: str, location: str, sql: str, until: str, data: Output[Data
 
 @dsl.component(base_image=BASE, packages_to_install=PACKAGES)
 def train(data: Input[Dataset], train_until: str, evaluate_until: str, model: Output[Model], metrics: Output[Metrics]):
-    """XGBoost on the training weeks, stopping early on the evaluation weeks (the split of Book 1, Chapter 12)."""
+    """XGBoost on the training weeks, stopping early on the evaluation weeks (the split of Chapter 2)."""
     import json
 
     import pandas as pd
